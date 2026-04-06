@@ -7,6 +7,7 @@
     'depends': ['base', 'hr', 'mail'],
     'data': [
         'security/ir.model.access.csv',
+        'views/onboarding_views.xml',
         'views/menus.xml',
     ],
     'installable': True,
