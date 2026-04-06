@@ -46,7 +46,7 @@ class SmartHROnboardingTask(models.Model):
     def _compute_is_overdue(self):
         today = fields.Date.today()
         for task in self:
-            if task.status != 'done' and task.due_date and task.due_date < today + timedelta(days=2):
+            if task.status != 'done' and task.due_date and task.due_date < today - timedelta(days=2):
                 task.is_overdue = True
             else:
                 task.is_overdue = False
@@ -55,6 +55,5 @@ class SmartHROnboardingTask(models.Model):
     def _check_due_date(self):
         today = fields.Date.today()
         for task in self:
-            # Only enforce on new creation as per PRD "when creating a new task"
-            if not task.create_date and task.due_date < today:
+            if task.due_date < today:
                  raise ValidationError("Onboarding task due date cannot be set in the past.")
