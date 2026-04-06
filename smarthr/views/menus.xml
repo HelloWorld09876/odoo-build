@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Actions -->
+    <record id="action_smarthr_onboarding" model="ir.actions.act_window">
+        <field name="name">Onboarding Plans</field>
+        <field name="res_model">smarthr.onboarding.plan</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_smarthr_attendance" model="ir.actions.act_window">
+        <field name="name">Attendance Logs</field>
+        <field name="res_model">smarthr.attendance.log</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_smarthr_leave" model="ir.actions.act_window">
+        <field name="name">Leave Requests</field>
+        <field name="res_model">smarthr.leave.request</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Top Menu -->
+    <menuitem id="menu_smarthr_root" name="SmartHR" web_icon="smarthr,static/description/icon.png" sequence="10"/>
+
+    <!-- Sub Menus -->
+    <menuitem id="menu_smarthr_onboarding" name="Onboarding" parent="menu_smarthr_root" action="action_smarthr_onboarding" sequence="10"/>
+    <menuitem id="menu_smarthr_attendance" name="Attendance" parent="menu_smarthr_root" action="action_smarthr_attendance" sequence="20"/>
+    <menuitem id="menu_smarthr_leave" name="Leave Requests" parent="menu_smarthr_root" action="action_smarthr_leave" sequence="30"/>
+</odoo>
