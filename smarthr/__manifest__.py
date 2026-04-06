@@ -8,6 +8,8 @@
     'data': [
         'security/ir.model.access.csv',
         'views/onboarding_views.xml',
+        'views/attendance_views.xml',
+        'views/leave_views.xml',
         'views/menus.xml',
     ],
     'installable': True,

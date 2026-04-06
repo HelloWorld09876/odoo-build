@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_smarthr_attendance_tree" model="ir.ui.view">
+        <field name="name">smarthr.attendance.log.tree</field>
+        <field name="model">smarthr.attendance.log</field>
+        <field name="arch" type="xml">
+            <tree expand="1">
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="check_in" widget="float_time"/>
+                <field name="check_out" widget="float_time"/>
+                <field name="total_hours" sum="Total Hours"/>
+                <field name="status"/>
+            </tree>
+        </field>
+    </record>
+    
+    <!-- Optional search view to group by employee by default -->
+    <record id="view_smarthr_attendance_search" model="ir.ui.view">
+        <field name="name">smarthr.attendance.log.search</field>
+        <field name="model">smarthr.attendance.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <filter string="Employee" name="group_employee" context="{'group_by':'employee_id'}"/>
+            </search>
+        </field>
+    </record>
+</odoo>
