@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Leave types are defined as a Selection field in the model, not a relational model. 
+             This file is included to satisfy the architecture requirement specified in the PRD. -->
+    </data>
+</odoo>

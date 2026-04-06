@@ -1,0 +1,135 @@
+Perfect. Here's your fully filled PRD.
+
+Product Requirements Document
+SmartHR — An Odoo HR & Workforce Management Module
+Odoo Buildathon | Team Submission | April 4–6, 2026
+
+Overview
+SmartHR is a custom Odoo module built for small and mid-sized companies in the UAE that are currently managing their HR operations through a painful combination of WhatsApp messages, Excel sheets, and email chains. The module centralizes employee onboarding, daily attendance tracking, and leave management into one clean, connected system inside Odoo. It's practical, immediately recognizable to any HR manager, and technically rich enough to impress judges who are looking for real Odoo craftsmanship.
+
+The Core Decision — Already Made
+Theme: Business, Finance & Workforce ERP
+Domain: HR & Payroll — specifically onboarding, attendance, and leave management
+Target User: A UAE-based SME with 20–100 employees, likely in services, retail, or consulting, where HR is handled by one or two people who are constantly drowning in manual work
+
+Problem Statement
+Who is the user? A two-person HR team at a UAE-based company with around 50 employees. One person handles hiring and onboarding, the other manages attendance and leaves. Neither has a dedicated HR software — they rely on Excel for tracking and WhatsApp for approvals.
+What painful thing are they doing today? When a new employee joins, the HR manager manually emails them a checklist, chases 5 different department heads to complete access setups, and tracks everything in a spreadsheet that's always out of date. Leave requests come in over WhatsApp, get forgotten, and cause payroll disputes at month-end. Attendance is either logged on paper or a basic biometric device that exports a CSV no one fully trusts.
+What does failure look like? A new employee sits idle for 3 days because their laptop and system access weren't ready. A leave request gets approved verbally but not recorded, causing a payroll error. An employee disputes their attendance, and HR has no reliable audit trail.
+Why Odoo? Because Odoo already has the HR backbone — employees, contracts, and users — and a custom module can sit cleanly on top of it, using those existing records without rebuilding from scratch. The result feels native, not bolted on.
+
+What You're Building
+A single installable Odoo addon called smarthr with three interconnected functional areas — onboarding, attendance, and leave management — all wired together through a shared employee record.
+Models you will build:
+smarthr.onboarding.task — represents a single onboarding step (e.g., "Issue laptop", "Create email account", "Add to payroll"). Fields: task name, responsible department, assigned employee, due date, status (pending / in progress / done), and a computed field that auto-flags tasks overdue by more than 2 days.
+smarthr.onboarding.plan — a template of tasks assigned to a new joiner. Links to the hr.employee model via Many2one. Has a One2many relationship to smarthr.onboarding.task. Includes a computed progress percentage field (tasks done / total tasks × 100).
+smarthr.attendance.log — a daily attendance record per employee. Fields: employee (Many2one to hr.employee), date, check-in time, check-out time, status (present / absent / late / half-day), and a computed field for total hours worked. A constraint prevents duplicate logs for the same employee on the same date.
+smarthr.leave.request — an employee leave application. Fields: employee, leave type (annual / sick / unpaid / emergency), start date, end date, number of days (computed), reason, status (draft / submitted / approved / rejected), and the approving manager. A constraint prevents applying for leave on dates that already have an approved leave.
+Relationships that matter:
+One employee (hr.employee) can have one onboarding plan (One2many from plan to tasks)
+One onboarding plan has many onboarding tasks (One2many)
+One employee can have many attendance logs and many leave requests (One2many both)
+Leave request links to hr.employee for both the applicant and the approving manager (Many2one twice)
+Buttons and actions you will build:
+"Mark All Pending Tasks as In Progress" button on the onboarding plan form — triggers a Python method that loops through tasks and updates their status
+"Submit for Approval" button on leave requests — moves status from draft to submitted and logs an activity on the approving manager's Odoo inbox
+"Approve" and "Reject" buttons visible only to managers on submitted leave requests — change status and post a chatter message automatically
+"Mark Present" quick button on the attendance log list view for bulk daily entry
+Constraints you will enforce:
+No two attendance logs for the same employee on the same calendar date
+Leave request end date cannot be earlier than start date
+Onboarding task due date cannot be set in the past when creating a new task
+Leave cannot be submitted if another approved leave already overlaps those dates for the same employee
+Views you will build:
+Onboarding plan: a form view showing employee details at the top, and a clean embedded list of tasks below with a progress bar widget showing completion percentage
+Onboarding tasks: a list view filterable by status and responsible department, with color decorations (red for overdue, green for done)
+Attendance log: a list view with the date, employee name, check-in/out times, hours worked, and status — grouped by employee by default
+Leave request: a form view with a statusbar widget at the top showing the approval flow (Draft → Submitted → Approved/Rejected), and a list view grouped by leave type
+Nice-to-haves if you finish early:
+A simple dashboard view showing: total employees onboarding, tasks overdue today, pending leave requests awaiting approval, and today's attendance summary
+Email notification to the employee when their leave is approved or rejected
+A "Leave Balance" computed field on the employee record showing how many annual leave days remain
+
+User Stories
+As an HR manager, I want to create an onboarding plan for a new joiner with pre-defined tasks assigned to different departments, so that I don't have to chase people manually over WhatsApp every time someone new joins.
+As a department head, I want to see only the onboarding tasks assigned to my department and mark them as done, so that I can contribute to a new employee's setup without logging into a complex system.
+As an employee, I want to submit a leave request through the system with my reason and dates, so that there's a proper record of my request instead of it getting lost in a chat.
+As an HR manager, I want to approve or reject leave requests from a single list view, so that I can process 10 requests in 5 minutes instead of replying to individual messages.
+As an HR manager, I want to see a daily attendance log for all employees with their working hours computed automatically, so that payroll at month-end is based on clean, audited data.
+As an employee, I want the system to stop me from submitting a leave request that overlaps with one I already have approved, so that I don't accidentally create a conflict that HR has to clean up.
+
+Technical Scope
+What you will build:
+One Odoo addon folder named smarthr with the following structure: 
+__manifest__.py — declares the module, its dependencies (hr, mail), and version
+models/__init__.py and four model files, one per model above
+views/ folder with one XML file per model's views, plus a menus.xml
+security/ir.model.access.csv — access rights for all four models for user and manager roles
+data/ folder with an optional XML file pre-loading common leave types (Annual, Sick, Unpaid)
+__init__.py at the root
+Dependencies your module declares:
+hr — for the base employee model
+mail — for chatter, activity logging, and email notifications
+What you will NOT build:
+Payroll calculation or salary slips (too complex for 60 hours)
+Biometric device integration
+A mobile app or external frontend
+Multi-company support
+Automated cron jobs (unless the dashboard is fast to build and you have spare time)
+
+Deliverables Checklist
+[ ] GitHub repository — public, named something like odoo-smarthr, with both teammates having commits visible in the history
+[ ] README.md that explains: what SmartHR does, which Odoo version it targets, how to install it (copy to addons folder, update apps list, install), and a brief feature list
+[ ] Demo video on Google Drive — 3 to 5 minutes, structured as described below, accessible via a shareable link with no sign-in required
+[ ] Submission form filled before 3:10 PM on April 6th
+
+The Demo Video — Script It Like This
+0:00–0:30 — Open with the problem. Say something like: "In most UAE companies with under 100 employees, HR is still running on WhatsApp and Excel. A new joiner waits 3 days for a laptop. Leave requests get forgotten. Attendance is a monthly headache. We built SmartHR to fix that — inside Odoo."
+0:30–3:00 — Live demo. Show: creating an onboarding plan for a new employee and watching the progress bar move as tasks get completed. Then show submitting a leave request, approving it as a manager, and seeing the status change in real time. Then show the attendance log with computed hours.
+3:00–4:00 — Technical walk-through. Briefly show the model relationships, point out the compute field for progress percentage, and mention the constraint that blocks duplicate attendance logs.
+4:00–4:30 — Close strong. Say: "SmartHR turns what used to be three separate spreadsheets and a WhatsApp group into one auditable, automated workflow inside Odoo. A two-person HR team can now manage 50 employees without dropping a single request."
+
+Division of Work
+Person A — Data Layer
+All four model files in Python
+Compute fields: progress percentage, total hours worked, number of leave days, overdue flag
+All constraints
+security/ir.model.access.csv
+data/ file for default leave types
+Person B — Presentation Layer
+All XML view files: form views, list views, statusbar widgets, decorations
+Menu structure and action records in menus.xml
+The onboarding plan's embedded task list with progress bar
+The leave request statusbar flow
+README and demo video script
+Both of you must be able to explain any part of the codebase during the pitch. Swap a 30-minute code review session on April 5th evening so neither of you is blindsided by a judge's question.
+
+Timeline
+April 4th, morning (done already or do now) — Both of you read this PRD together, agree on every model and its fields, draw the relationship diagram on paper or a whiteboard. Do not skip this.
+April 4th, afternoon — Scaffold the module. Get __manifest__.py, folder structure, and a basic model file in place. The module should install (even if empty) by end of afternoon.
+April 4th, evening — Person A: all four models with fields coded. Person B: form and list views for at least two models. End of day target: onboarding plan and tasks are fully functional.
+April 5th, morning — Attendance log and leave request models + views fully working. Buttons and actions wired up.
+April 5th, afternoon — Compute fields, constraints, decorations, statusbar widgets. Everything that makes it feel polished.
+April 5th, evening — Feature freeze. Fix bugs only. Both teammates do a full walkthrough of the module together as if you're a judge seeing it for the first time.
+April 6th, morning — Record the demo video. Write the README. Push the final commit.
+April 6th, 2:30 PM — Submit. Do not wait until 3:00 PM.
+
+Risks and Mitigations
+The module won't install cleanly. Test pip install on a fresh Odoo instance at least twice — once on April 5th night and once after the final commit. Fix XML errors before recording the video, not after.
+The compute field for progress percentage breaks when there are zero tasks. Add a guard: return 0 if not self.task_ids else (done / total) * 100. Handle division by zero explicitly.
+The demo video runs long and loses the judges. Time yourself. If you hit 5 minutes in rehearsal, cut the technical walk-through to 45 seconds. The live demo is what wins, not the explanation.
+Merge conflicts on the views XML. Person B owns all XML files. Person A never touches them during the build phase unless coordinating live. Use branches — feature/models and feature/views — and merge at the end of each day.
+You run out of time and the dashboard isn't done. That's fine. The dashboard is explicitly a nice-to-have. Cut it without guilt if it's April 6th morning and it isn't working. A clean, complete core beats an impressive but broken extra.
+
+Definition of Done
+You are finished when all of the following are true:
+The smarthr module installs on a fresh Odoo instance with zero errors or warnings
+All four models work: onboarding plans with tasks, attendance logs, and leave requests
+Every button does what it says it does
+Every constraint actually blocks bad data — test each one deliberately
+The progress percentage and hours-worked compute fields update correctly in real time
+The demo video is uploaded, accessible, and under 5 minutes
+The GitHub repo is public, has a proper README, and shows commits from both teammates
+The submission is in before 3:10 PM on April 6th
+
+Good luck — SmartHR is a genuinely strong idea for this hackathon. It's immediately relatable to any judge, technically meaty enough to show real Odoo skill, and scoped realistically for 60 hours. Build it clean, demo it confidently.

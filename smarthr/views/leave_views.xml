@@ -6,26 +6,32 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_submit" string="Submit" type="object" class="oe_highlight" invisible="status != 'draft'"/>
-                    <button name="action_approve" string="Approve" type="object" class="oe_highlight" invisible="status != 'submitted'" groups="hr.group_hr_manager"/>
-                    <button name="action_reject" string="Reject" type="object" invisible="status != 'submitted'" groups="hr.group_hr_manager"/>
-                    <field name="status" widget="statusbar" statusbar_visible="draft,submitted,approved,rejected"/>
+                    <button name="action_submit" string="Submit" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="oe_highlight" invisible="state != 'submitted'"/>
+                    <button name="action_reject" string="Reject" type="object" invisible="state != 'submitted'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,rejected"/>
                 </header>
                 <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
                     <group>
                         <group>
-                            <field name="employee_id" readonly="status != 'draft'"/>
-                            <field name="manager_id"/>
-                            <field name="leave_type" readonly="status != 'draft'"/>
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="leave_type" readonly="state != 'draft'"/>
+                            <field name="approver_id"/>
                         </group>
                         <group>
-                            <field name="start_date" readonly="status != 'draft'"/>
-                            <field name="end_date" readonly="status != 'draft'"/>
-                            <field name="days"/>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="num_days"/>
                         </group>
                     </group>
-                    <label for="reason" string="Reason"/>
-                    <field name="reason" readonly="status != 'draft'"/>
+                    <notebook>
+                        <page string="Reason" name="reason">
+                            <field name="reason" readonly="state != 'draft'"/>
+                        </page>
+                    </notebook>
                 </sheet>
                 <div class="oe_chatter">
                     <field name="message_follower_ids"/>
@@ -40,24 +46,34 @@
         <field name="name">smarthr.leave.request.tree</field>
         <field name="model">smarthr.leave.request</field>
         <field name="arch" type="xml">
-            <tree decoration-info="status=='submitted'" decoration-success="status=='approved'" decoration-danger="status=='rejected'">
+            <tree decoration-info="state == 'draft'" decoration-warning="state == 'submitted'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                <field name="name"/>
                 <field name="employee_id"/>
                 <field name="leave_type"/>
-                <field name="start_date"/>
-                <field name="end_date"/>
-                <field name="days"/>
-                <field name="status"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="num_days"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'submitted'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
             </tree>
         </field>
     </record>
-    
+
     <record id="view_smarthr_leave_request_search" model="ir.ui.view">
         <field name="name">smarthr.leave.request.search</field>
         <field name="model">smarthr.leave.request</field>
         <field name="arch" type="xml">
             <search>
-                <filter string="Type" name="group_type" context="{'group_by':'leave_type'}"/>
+                <field name="employee_id"/>
+                <field name="leave_type"/>
+                <filter name="group_by_leave_type" string="Leave Type" context="{'group_by':'leave_type'}"/>
             </search>
         </field>
+    </record>
+
+    <record id="action_smarthr_leave" model="ir.actions.act_window">
+        <field name="name">Leave Requests</field>
+        <field name="res_model">smarthr.leave.request</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_group_by_leave_type': 1}</field>
     </record>
 </odoo>

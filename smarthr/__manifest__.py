@@ -1,12 +1,15 @@
 {
     'name': 'SmartHR',
     'version': '1.0',
+    'summary': 'Custom HR module covering employee onboarding, daily attendance tracking, and leave management.',
+    'description': 'A comprehensive HR suite tailored for UAE SMEs. Features structured onboarding plans, attendance logging, and streamlined leave requests.',
     'category': 'Human Resources',
-    'summary': 'Onboarding, Attendance, and Leave Management',
-    'description': 'A unified app for managing employee lifecycles.',
+    'author': 'SmartHR Team',
     'depends': ['base', 'hr', 'mail'],
     'data': [
+        'security/smarthr_groups.xml',
         'security/ir.model.access.csv',
+        'data/leave_types.xml',
         'views/onboarding_views.xml',
         'views/attendance_views.xml',
         'views/leave_views.xml',
